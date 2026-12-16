@@ -1,0 +1,12 @@
+[
+  {"symbol": "NVDA", "market": "US", "en": "Nvidia", "zh": "輝達"},
+  {"symbol": "AAPL", "market": "US", "en": "Apple", "zh": "蘋果"},
+  {"symbol": "MSFT", "market": "US", "en": "Microsoft", "zh": "微軟"},
+  {"symbol": "GOOGL", "market": "US", "en": "Alphabet (Google)", "zh": "Alphabet（Google）"},
+  {"symbol": "AMD", "market": "US", "en": "AMD", "zh": "超微"},
+  {"symbol": "2330.TW", "market": "TW", "en": "TSMC", "zh": "台積電"},
+  {"symbol": "2454.TW", "market": "TW", "en": "MediaTek", "zh": "聯發科"},
+  {"symbol": "2317.TW", "market": "TW", "en": "Hon Hai (Foxconn)", "zh": "鴻海"},
+  {"symbol": "2308.TW", "market": "TW", "en": "Delta Electronics", "zh": "台達電"},
+  {"symbol": "2382.TW", "market": "TW", "en": "Quanta Computer", "zh": "廣達"}
+]

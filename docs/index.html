@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tech stock daily report</title>
+<style>
+:root{color-scheme:light;--page:#f5f6f7;--card:#fff;--ink:#191919;--soft:#5f6368;--line:#e3e5e8;--blue:#257de0;--green:#008a17;--red:#dc3c3d;--warn:#fff3d6}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#101112;--card:#191919;--ink:#efefef;--soft:#a3a6aa;--line:#303236;--blue:#338ced;--green:#0aac23;--red:#eb6263;--warn:#3b3015}}
+:root{--up:var(--green);--down:var(--red)}
+:root:lang(zh){--up:var(--red);--down:var(--green)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:28px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+h1{font-size:28px;line-height:1.2;margin:0}
+h2{font-size:20px;margin:36px 0 12px}
+h3{font-size:18px;margin:0;line-height:1.3}
+p{margin:0}
+.soft{color:var(--soft)}.small{font-size:14px}
+#lede{font-size:18px;margin:16px 0;max-width:70ch}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.notice{background:var(--warn);border-radius:8px;padding:10px 14px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--soft);font-size:14px;text-align:right;padding:6px 8px;vertical-align:bottom}
+td{text-align:right;padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
+th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}
+td{white-space:nowrap}td:first-child{white-space:normal}
+td a{color:inherit;font-weight:600;text-underline-offset:3px;text-decoration-color:var(--line)}
+.sub{display:block;color:var(--soft);font-size:13px}
+.arrow{font-size:.75em;margin-right:.3em}.up{color:var(--up)}.down{color:var(--down)}
+.top{display:flex;justify-content:space-between;gap:12px}
+.price{font-size:26px;font-weight:600;line-height:1.2;text-align:right;white-space:nowrap}
+.chart{position:relative;margin:12px 0 4px}
+svg{display:block;width:100%;height:200px;overflow:visible;touch-action:pan-y}
+svg text{fill:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;white-space:nowrap;box-shadow:0 2px 8px #0002}
+.tip b{display:block;font-size:15px}
+.week{border-top:1px solid var(--line);padding-top:12px;margin-top:10px}
+.week strong{font-size:20px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.facts b{display:block;font-size:20px;font-weight:600;line-height:1.35}
+.quarters{margin-top:14px}.quarters h4{margin:0 0 2px;font-size:14px;font-weight:500;color:var(--soft)}.quarters td{padding:6px 8px;font-size:15px}.quarters .scroll{overflow-x:auto}
+.new{background:var(--blue);color:#fff;border-radius:4px;font-size:12px;padding:1px 6px;margin-left:6px}
+details{margin-top:12px;font-size:14px}summary{cursor:pointer;color:var(--soft);padding:6px 0}
+details .scroll{max-height:240px;overflow:auto}
+footer{margin-top:32px;color:var(--soft);font-size:14px;max-width:75ch}footer p+p{margin-top:8px}
+@media(max-width:520px){h1{font-size:24px}.card{padding:14px}td,th{padding-left:4px;padding-right:4px}td{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+  <header><div><h1 id="title"></h1><p id="updated" class="soft small"></p></div><button id="lang" type="button"></button></header>
+  <div id="notices"></div>
+  <p id="lede"></p>
+  <div id="content"></div>
+  <footer id="foot"></footer>
+</main>
+<script>
+const TEXT = {
+  en: {
+    title:'Tech stock daily report', other:'中文', updated:'Updated', US:'US companies', TW:'Taiwan companies', unit:{US:'US$', TW:'NT$'},
+    company:'Company', price:'Price', today:'Last day', week:'Next week', close:'Close', date:'Date',
+    likely:(a,b)=>`likely ${a} to ${b}`, month:'1 month', year:'1 year',
+    prices:(a,b)=>`Likely price: ${a} to ${b}`,
+    record:r=>`Past ${r.weeks} weeks: price landed in the likely range ${r.in_range} times. Direction was right ${r.direction} times; always guessing “up” would have been right ${r.always_up} times.`,
+    sales:'Sales', margin:'Gross margin', eps:'EPS', epsAnalyst:'EPS (as analysts count it)', monthSales:'Monthly sales', vsYear:'vs last year', vsQuarter:'vs last quarter', vsMonth:'vs last month',
+    yearAgo:v=>`${v} a year ago`, quarter:d=>`Quarter ended ${d}`, points:' pts', isNew:'New', history:'Price history (weekly)', quarters:'Past year, by quarter', quarterEnd:'Quarter ended',
+    noData:'No data yet. The first update has not finished, or the data file could not be loaded.', missing:'Prices unavailable.',
+    stale:n=>`These prices are older than the rest because the last update failed: ${n}`,
+    old:'This page has not updated for several days. Check the data dates before relying on it.',
+    lede:(up,n,best,worst)=>`${up} of ${n} stocks rose on their last trading day. Strongest: ${best}. Weakest: ${worst}.`,
+    foot:['The next-week figure is a simple statistical estimate: a small part of the 60-day trend, with a range based on recent price swings. It covers five trading days, and the price should land inside the range about 8 times in 10. It does not know about news or earnings dates.',
+      'For information only, not investment advice. Prices and quarterly results: Yahoo Finance. Taiwan monthly sales and EPS: Taiwan Stock Exchange; ≈ marks a Taiwan EPS calculated from net income and the official share count, which can differ slightly from the reported figure. Green means up, red means down.']
+  },
+  zh: {
+    title:'科技股每日報告', other:'English', updated:'更新時間', US:'美國公司', TW:'台灣公司', unit:{US:'美元', TW:'新台幣'},
+    company:'公司', price:'股價', today:'日漲跌', week:'未來一週', close:'收盤價', date:'日期',
+    likely:(a,b)=>`可能範圍 ${a} 至 ${b}`, month:'近一個月', year:'近一年',
+    prices:(a,b)=>`可能價位：${a} 至 ${b}`,
+    record:r=>`過去 ${r.weeks} 週：股價落在可能範圍內 ${r.in_range} 次，方向預測正確 ${r.direction} 次；若每次都猜「上漲」，則會猜對 ${r.always_up} 次。`,
+    sales:'季營收', margin:'毛利率', eps:'每股盈餘', epsAnalyst:'每股盈餘（分析師口徑）', monthSales:'月營收', vsYear:'年增減', vsQuarter:'季增減', vsMonth:'月增減',
+    yearAgo:v=>`去年同期 ${v}`, quarter:d=>`截至 ${d} 的季度`, points:' 個百分點', isNew:'最新', history:'歷史股價（每週）', quarters:'近一年季度財報', quarterEnd:'季度截至',
+    noData:'尚無資料。第一次更新尚未完成，或資料檔無法載入。', missing:'目前無法取得股價。',
+    stale:n=>`上次更新失敗，以下公司的股價較舊：${n}`,
+    old:'本頁已數日未更新，參考前請先確認資料日期。',
+    lede:(up,n,best,worst)=>`${n} 檔股票中，有 ${up} 檔在最近交易日上漲。表現最強：${best}。表現最弱：${worst}。`,
+    foot:['未來一週的數字是簡單的統計估計：取 60 日趨勢的一小部分，並依近期股價波動計算範圍。預測涵蓋五個交易日，股價約有八成機會落在範圍內。此估計不考慮新聞或財報日期。',
+      '僅供參考，並非投資建議。股價與季度財報：Yahoo Finance。台灣月營收與每股盈餘：臺灣證券交易所；標示 ≈ 的台灣每股盈餘是以淨利與官方股數推算，可能與公告數字略有差異。紅色代表上漲，綠色代表下跌。']
+  }
+};
+let lang = navigator.language.startsWith('zh') ? 'zh' : 'en';
+try { lang = localStorage.getItem('lang') || lang } catch {}
+let data = null, t;
+
+const $ = id => document.getElementById(id);
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  n.append(...kids.filter(k => k != null));
+  return n;
+}
+function svg(tag, attrs, text) {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  return n;
+}
+const known = x => x !== null && x !== undefined;
+const signed = (x, unit = '%') => {
+  const s = Math.abs(x * 100).toFixed(1);
+  return (s === '0.0' ? '' : x > 0 ? '+' : '−') + s + unit;
+};
+const money = (x, m) => (x < 0 ? '−' : '') + (m === 'TW' ? 'NT$' : '$') + Math.abs(x).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const big = (x, m) => lang === 'zh'
+  ? (m === 'TW' ? 'NT$' : '$') + (x / 1e8).toLocaleString('en-US', {maximumFractionDigits:0}) + ' 億'
+  : (m === 'TW' ? 'NT$' : '$') + (x >= 1e12 ? (x/1e12).toFixed(2) + 'T' : (x/1e9).toFixed(1) + 'B');
+function delta(x, unit) {
+  if (!known(x)) return el('span', {}, '—');
+  const flat = Math.abs(x * 100) < 0.05;
+  return el('span', {}, flat ? null : el('span', {class:'arrow ' + (x > 0 ? 'up' : 'down'), 'aria-hidden':'true'}, x > 0 ? '▲' : '▼'), signed(x, unit));
+}
+const name = c => c[lang];
+const code = c => c.symbol.split('.')[0];
+
+function chart(c) {
+  const p = c.prices, f = p.forecast, n = p.closes.length, W = Math.min(520, innerWidth - 60), H = 200, L = 6, R = 58, T = 10, B = 24, ahead = 5;
+  const end = {low:p.price*(1+f.low), mid:p.price*(1+f.mid), high:p.price*(1+f.high)};
+  const all = [...p.closes, end.low, end.high], span = Math.max(...all) - Math.min(...all);
+  const raw = span / 3, mag = 10 ** Math.floor(Math.log10(raw)), step = [1,2,2.5,5,10].map(k => k*mag).find(s => s >= raw);
+  const lo = Math.floor(Math.min(...all)/step)*step, hi = Math.ceil(Math.max(...all)/step)*step;
+  const x = i => L + i/(n-1+ahead)*(W-L-R), y = v => T + (hi-v)/(hi-lo)*(H-T-B);
+  const s = svg('svg', {viewBox:`0 0 ${W} ${H}`, role:'img', tabindex:0, 'aria-label':`${name(c)}: ${money(p.price,c.market)}. ${t.week} ${signed(f.mid)}, ${t.likely(signed(f.low), signed(f.high))}`});
+  for (let v = lo; v <= hi + step/2; v += step) {
+    s.append(svg('line', {x1:L, x2:W-R, y1:y(v), y2:y(v), stroke:'var(--line)'}),
+      svg('text', {x:W-R+8, y:y(v)+4}, v.toLocaleString('en-US', {maximumFractionDigits: step < 1 ? 2 : step % 1 ? 1 : 0})));
+  }
+  let last = p.dates[0].slice(0,7), lastX = -99;
+  p.dates.forEach((d,i) => { if (d.slice(0,7) !== last) { last = d.slice(0,7);
+    if (x(i) < W-R-20 && x(i)-lastX > 50) { lastX = x(i); s.append(svg('text', {x:x(i), y:H-5}, new Date(d+'T12:00').toLocaleDateString(lang==='zh'?'zh-TW':'en-US',{month:'short'}))); } } });
+  const e = n-1+ahead;
+  s.append(svg('path', {d:`M${x(n-1)} ${y(p.price)}L${x(e)} ${y(end.high)}V${y(end.low)}Z`, fill:'var(--blue)', opacity:.25}),
+    svg('path', {d:p.closes.map((v,i) => (i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(''), fill:'none', stroke:'var(--blue)', 'stroke-width':2, 'stroke-linejoin':'round'}),
+    svg('line', {x1:x(n-1), y1:y(p.price), x2:x(e), y2:y(end.mid), stroke:'var(--blue)', 'stroke-width':2, 'stroke-dasharray':'4 3'}));
+  const hair = svg('line', {y1:T, y2:H-B, stroke:'var(--soft)', visibility:'hidden'});
+  const dot = svg('circle', {r:4, fill:'var(--blue)', stroke:'var(--card)', 'stroke-width':2, cx:x(n-1), cy:y(p.price)});
+  s.append(hair, dot);
+  const tip = el('div', {class:'tip', hidden:''}), box = el('div', {class:'chart'}, s, tip);
+  let at = n;
+  const show = i => {
+    at = Math.max(0, Math.min(n, i));
+    const future = at === n, px = x(future ? e : at);
+    hair.setAttribute('x1', px); hair.setAttribute('x2', px); hair.setAttribute('visibility', 'visible');
+    dot.setAttribute('cx', px); dot.setAttribute('cy', y(future ? end.mid : p.closes[at]));
+    tip.replaceChildren(el('b', {}, future ? signed(f.mid) : money(p.closes[at], c.market)), future ? `${t.week} · ${t.likely(signed(f.low), signed(f.high))}` : p.dates[at]);
+    tip.hidden = false;
+    const k = s.clientWidth / W;
+    tip.style.left = Math.max(0, Math.min(box.clientWidth - tip.offsetWidth, px*k < box.clientWidth/2 ? px*k+12 : px*k-tip.offsetWidth-12)) + 'px';
+  };
+  const hide = () => { tip.hidden = true; hair.setAttribute('visibility','hidden'); dot.setAttribute('cx', x(n-1)); dot.setAttribute('cy', y(p.price)); };
+  const move = ev => { const r = s.getBoundingClientRect(), i = Math.round(((ev.clientX-r.left)/r.width*W-L)/(W-L-R)*(n-1+ahead)); show(i > n-1 ? n : i); };
+  s.addEventListener('pointermove', move); s.addEventListener('pointerdown', move);
+  s.addEventListener('pointerleave', hide); s.addEventListener('blur', hide); s.addEventListener('focus', () => show(n));
+  s.addEventListener('keydown', ev => { const d = {ArrowLeft:-1, ArrowRight:1}[ev.key]; if (d) { ev.preventDefault(); show(at+d); } });
+  return box;
+}
+
+const epsText = (x, approx, m) => known(x) ? (approx ? '≈' : '') + money(x, m) : '—';
+const fact = (label, value, ...subs) => el('div', {}, el('span', {class:'soft small'}, label), el('b', {}, value), ...subs.map(s => el('span', {class:'sub'}, ...[].concat(s))));
+const isNew = b => b && b.new_on && (Date.now() - new Date(b.new_on)) / 864e5 < 7 ? el('span', {class:'new'}, t.isNew) : null;
+
+function card(c) {
+  const p = c.prices, q = c.quarter, m = c.month, box = el('article', {class:'card', id:'c-'+code(c)});
+  const head = el('div', {class:'top'}, el('div', {}, el('h3', {}, name(c)), el('span', {class:'soft small'}, code(c))));
+  box.append(head);
+  if (p) {
+    const f = p.forecast, $$ = v => money(p.price*(1+v), c.market);
+    head.append(el('div', {}, el('div', {class:'price'}, money(p.price, c.market)), el('span', {class:'sub', style:'text-align:right'}, p.as_of)));
+    box.append(el('p', {class:'small soft'}, `${t.today} `, delta(p.day), ` · ${t.month} `, delta(p.month), ` · ${t.year} `, delta(p.year)), chart(c),
+      el('div', {class:'week'}, el('span', {class:'soft small'}, t.week), el('div', {}, el('strong', {}, delta(f.mid)), ' ', el('span', {}, t.likely(signed(f.low), signed(f.high)))),
+        el('p', {class:'small soft'}, t.prices($$(f.low), $$(f.high))), el('p', {class:'small soft', style:'margin-top:6px'}, t.record(p.record))));
+  } else box.append(el('p', {class:'soft'}, t.missing));
+  if (m) box.append(el('div', {class:'facts'}, fact(`${t.monthSales} ${m.end}`, big(m.sales, c.market)), fact(t.vsYear, delta(m.yoy)), fact(t.vsMonth, delta(m.mom)), isNew(m)));
+  if (q) box.append(el('div', {class:'facts'},
+      fact(t.sales, big(q.sales, c.market), [delta(q.sales_yoy), ' '+t.vsYear], [delta(q.sales_qoq), ' '+t.vsQuarter]),
+      fact(t.margin, known(q.margin) ? (q.margin*100).toFixed(1)+'%' : '—', [delta(q.margin_yoy, t.points), ' '+t.vsYear], [delta(q.margin_qoq, t.points), ' '+t.vsQuarter]),
+      fact(q.eps_basis === 'analyst' ? t.epsAnalyst : t.eps, epsText(q.eps, q.eps_approx, c.market), known(q.eps_year_ago) ? t.yearAgo(epsText(q.eps_year_ago, q.eps_year_ago_approx, c.market)) : '')),
+    el('p', {class:'small soft', style:'margin-top:8px'}, t.quarter(q.end), isNew(q)));
+  if (q && q.history && q.history.length > 1) {
+    const pct = x => known(x) ? (x*100).toFixed(1)+'%' : '—';
+    box.append(el('div', {class:'quarters'}, el('h4', {}, t.quarters), el('div', {class:'scroll', tabindex:0}, el('table', {},
+      el('thead', {}, el('tr', {}, ...[t.quarterEnd, t.sales, t.margin, q.eps_basis === 'analyst' ? t.epsAnalyst : t.eps].map(h => el('th', {}, h)))),
+      el('tbody', {}, ...q.history.map(r => el('tr', {}, el('td', {}, r.end), el('td', {}, known(r.sales) ? big(r.sales, c.market) : '—'),
+        el('td', {}, pct(r.margin)), el('td', {}, epsText(r.eps, r.eps_approx, c.market)))))))));
+  }
+  if (p) {
+    const body = el('tbody');
+    for (let i = p.closes.length-1; i >= 0; i -= 5) body.append(el('tr', {}, el('td', {}, p.dates[i]), el('td', {}, money(p.closes[i], c.market))));
+    box.append(el('details', {}, el('summary', {}, t.history), el('div', {class:'scroll', tabindex:0}, el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, t.date), el('th', {}, t.close))), body))));
+  }
+  return box;
+}
+
+function overview(list) {
+  const body = el('tbody');
+  for (const c of list) { const p = c.prices; if (!p) continue;
+    body.append(el('tr', {}, el('td', {}, el('a', {href:'#c-'+code(c)}, name(c)), el('span', {class:'sub'}, code(c))),
+      el('td', {}, money(p.price, c.market).replace(/^\D+/, '')), el('td', {}, delta(p.day)),
+      el('td', {}, delta(p.forecast.mid), el('span', {class:'sub'}, `${signed(p.forecast.low)} / ${signed(p.forecast.high)}`)))); }
+  return el('div', {class:'card'}, el('table', {}, el('thead', {}, el('tr', {}, ...[t.company, `${t.price} (${t.unit[list[0].market]})`, t.today, t.week].map(h => el('th', {scope:'col'}, h)))), body));
+}
+
+function render() {
+  t = TEXT[lang];
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+  document.title = $('title').textContent = t.title; $('lang').textContent = t.other;
+  $('notices').replaceChildren(); $('content').replaceChildren(); $('lede').textContent = '';
+  $('foot').replaceChildren(...t.foot.map(x => el('p', {}, x)));
+  const notice = x => $('notices').append(el('p', {class:'notice'}, x));
+  if (!data) return notice(t.noData);
+  if (data.sample) notice('SAMPLE DATA: every number on this page is simulated / 範例資料：本頁所有數字皆為模擬');
+  $('updated').textContent = `${t.updated} ${new Date(data.updated).toLocaleString(lang==='zh'?'zh-TW':'en-US', {dateStyle:'medium', timeStyle:'short'})}`;
+  if (Date.now() - new Date(data.updated) > 4*864e5) notice(t.old);
+  const ok = data.companies.filter(c => c.prices);
+  const stale = ok.filter(c => ok.some(o => o.market === c.market && o.prices.as_of > c.prices.as_of));
+  if (stale.length) notice(t.stale(stale.map(c => `${name(c)} (${c.prices.as_of})`).join(', ')));
+  const moved = ok.filter(c => known(c.prices.day)).sort((a,b) => b.prices.day - a.prices.day), say = c => `${name(c)} (${signed(c.prices.day)})`;
+  if (moved.length > 1) $('lede').textContent = t.lede(moved.filter(c => c.prices.day > 0).length, moved.length, say(moved[0]), say(moved.at(-1)));
+  const groups = ['US','TW'].map(m => [m, data.companies.filter(c => c.market === m)]).filter(g => g[1].length);
+  $('content').append(el('div', {class:'grid'}, ...groups.map(([m,l]) => el('section', {}, el('h2', {style:'margin-top:8px'}, t[m]), overview(l)))));
+  for (const [m,l] of groups) $('content').append(el('h2', {}, t[m]), el('div', {class:'grid'}, ...l.map(card)));
+}
+$('lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('lang', lang) } catch {} render(); };
+const inline = document.getElementById('sample');
+(inline ? Promise.resolve(JSON.parse(inline.textContent)) : fetch('data.json', {cache:'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json() })).then(d => { data = d }).catch(() => {}).finally(render);
+</script>
+</body>
+</html>
