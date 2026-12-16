@@ -104,7 +104,7 @@ def test_month():
 
 
 def test_failure_keeps_old_data():
-    def fail(*_):
+    def fail(*_, **__):
         raise RuntimeError("down")
     saved = u.fetch_prices, u.fetch_income, u.fetch_tw_revenue, u.fetch_tw_ytd, u.time.sleep
     u.fetch_prices = u.fetch_income = u.fetch_tw_revenue = u.fetch_tw_ytd = fail
