@@ -14,16 +14,26 @@
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
 main{max-width:1120px;margin:0 auto;padding:28px 16px 48px}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-h1{font-size:28px;line-height:1.2;margin:0}
+h1{font-size:30px;line-height:1.2;margin:0;letter-spacing:-.01em}
 h2{font-size:20px;margin:36px 0 12px}
 h3{font-size:18px;margin:0;line-height:1.3}
 p{margin:0}
 .soft{color:var(--soft)}.small{font-size:14px}
-#lede{font-size:18px;margin:16px 0;max-width:70ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:20px 0 4px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;box-shadow:0 1px 2px #0000000d}
+.stat>span{display:block;color:var(--soft);font-size:13px}.stat b{display:block;font-size:22px;font-weight:650;line-height:1.3;font-variant-numeric:tabular-nums}.stat em{font-style:normal;font-size:16px;font-weight:500;color:var(--soft);white-space:nowrap}
+.nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0;margin-top:14px;background:color-mix(in srgb,var(--page) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card)}.nav a:hover{border-color:var(--soft)}
+section[id],h2[id]{scroll-margin-top:64px}
+.shead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:40px 0 14px}.shead h2{margin:0}.shead p{margin-top:2px}
+.seg{display:inline-flex;gap:2px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--card)}
+.seg button{border:0;min-height:36px;border-radius:7px;background:none;padding:4px 14px;font-size:15px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card);font-weight:600}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
 button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .notice{background:var(--warn);border-radius:8px;padding:10px 14px;margin:16px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0;box-shadow:0 1px 2px #0000000d}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th{font-weight:500;color:var(--soft);font-size:14px;text-align:right;padding:6px 8px;vertical-align:bottom}
@@ -44,20 +54,24 @@ svg text{fill:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
 .week strong{font-size:20px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 .facts b{display:block;font-size:20px;font-weight:600;line-height:1.35}
-.rank h3{font-size:16px}.rank td{text-align:left;padding:5px 6px;font-size:15px}.rank td:first-child{color:var(--soft);width:1.5em}.rank td:last-child{text-align:right;white-space:nowrap}.rank .sub{display:inline;margin-left:6px}.rank td:nth-child(2){white-space:normal}.rank .empty{color:var(--soft);font-size:14px;margin-top:8px}
+.rank{padding:16px 18px 10px}.rank h3{font-size:16px}.rank>p{margin-bottom:6px}.rank td{text-align:left;padding:5px 6px;font-size:15px}.rank tr:first-child td{border-top:0}.rank td:first-child{color:var(--soft);width:1.5em}.rank td:last-child{text-align:right;white-space:nowrap}.rank .sub{display:inline;margin-left:6px}.rank td:nth-child(2){white-space:normal}.rank .empty{color:var(--soft);font-size:14px;margin-top:8px}
 .quarters{margin-top:14px}.quarters h4{margin:0 0 2px;font-size:14px;font-weight:500;color:var(--soft)}.quarters td{padding:6px 8px;font-size:15px}.quarters .scroll{overflow-x:auto}
 .new{background:var(--blue);color:#fff;border-radius:4px;font-size:12px;padding:1px 6px;margin-left:6px}
 details{margin-top:12px;font-size:14px}summary{cursor:pointer;color:var(--soft);padding:6px 0}
 details .scroll{max-height:240px;overflow:auto}
 footer{margin-top:32px;color:var(--soft);font-size:14px;max-width:75ch}footer p+p{margin-top:8px}
-@media(max-width:520px){h1{font-size:24px}.card{padding:14px}td,th{padding-left:4px;padding-right:4px}td{font-size:15px}}
+.ov{overflow-x:auto}
+@media(max-width:520px){h1{font-size:24px}.card{padding:14px}td,th{padding-left:4px;padding-right:4px}td{font-size:15px}
+  .stats{gap:8px;margin-top:14px}.stat{padding:8px 12px}.stat b{font-size:18px}
+  .ov td,.ov th{font-size:14px;padding-left:3px;padding-right:3px}.ov .sub{font-size:12px}}
 </style>
 </head>
 <body>
 <main>
   <header><div><h1 id="title"></h1><p id="updated" class="soft small"></p></div><button id="lang" type="button"></button></header>
   <div id="notices"></div>
-  <p id="lede"></p>
+  <div id="lede"></div>
+  <nav class="nav" id="nav" aria-label="Sections"></nav>
   <div id="content"></div>
   <footer id="foot"></footer>
 </main>
@@ -75,7 +89,7 @@ const TEXT = {
     stale:n=>`These prices are older than the rest because the last update failed: ${n}`,
     old:'This page has not updated for several days. Check the data dates before relying on it.',
     lede:(up,n,best,worst)=>`${up} of ${n} stocks rose on their last trading day. Strongest: ${best}. Weakest: ${worst}.`,
-    rank:'Daily top 10', rankFrom:(n,m)=>`From ${n} ${m === 'US' ? 'large US-listed tech companies' : 'TWSE-listed electronics companies'}.`, none:'None today.',
+    rank:'Daily top 10', nav:['Overview','Daily top 10','US companies','Taiwan companies'], rose:'Rose on the last trading day', best:'Strongest', worst:'Weakest', of:n=>` of ${n}`, rankFrom:(n,m)=>`Ranked from ${n} ${m === 'US' ? 'large US-listed tech companies' : 'TWSE-listed electronics companies'}.`, none:'None today.',
     salesUp:'Sales growth', salesDown:'Biggest sales drops', marginDrop:'Biggest margin drops', epsTop:'EPS, high to low', peLow:'P/E, low to high',
     usSales:'Latest quarter vs the same quarter last year', usMargin:'Gross margin, this quarter vs last quarter', usEps:'Latest quarter', usPe:'Price ÷ last four quarters of EPS. Companies with losses left out.',
     twSales:(m,f)=>`Sales in ${m} vs a year earlier. Companies with NT$${f/1e9} billion+ in monthly sales.`, twEps:p=>`Year to date, through ${p}`, twPe:'Official TWSE figure. Companies with losses left out.',
@@ -94,7 +108,7 @@ const TEXT = {
     stale:n=>`上次更新失敗，以下公司的股價較舊：${n}`,
     old:'本頁已數日未更新，參考前請先確認資料日期。',
     lede:(up,n,best,worst)=>`${n} 檔股票中，有 ${up} 檔在最近交易日上漲。表現最強：${best}。表現最弱：${worst}。`,
-    rank:'每日前十名', rankFrom:(n,m)=>`取自 ${n} 家${m === 'US' ? '美國上市大型科技公司' : '台灣證交所上市電子類公司'}。`, none:'今日無。',
+    rank:'每日前十名', nav:['總覽','每日前十名','美國公司','台灣公司'], rose:'最近交易日上漲', best:'表現最強', worst:'表現最弱', of:n=>` / ${n} 檔`, rankFrom:(n,m)=>`取自 ${n} 家${m === 'US' ? '美國上市大型科技公司' : '台灣證交所上市電子類公司'}。`, none:'今日無。',
     salesUp:'營收成長', salesDown:'營收衰退最多', marginDrop:'毛利率下滑最多', epsTop:'每股盈餘（高到低）', peLow:'本益比（低到高）',
     usSales:'最新一季與去年同季相比', usMargin:'本季毛利率與上一季相比', usEps:'最新一季', usPe:'股價 ÷ 近四季每股盈餘，不含虧損公司。',
     twSales:(m,f)=>`${m} 月營收與去年同月相比，僅列月營收 ${f/1e8} 億元以上的公司。`, twEps:p=>`今年累計至 ${p}`, twPe:'臺灣證券交易所公告數字，不含虧損公司。',
@@ -220,7 +234,7 @@ function overview(list) {
     body.append(el('tr', {}, el('td', {}, el('a', {href:'#c-'+code(c)}, name(c)), el('span', {class:'sub'}, code(c))),
       el('td', {}, money(p.price, c.market).replace(/^\D+/, '')), el('td', {}, delta(p.day)),
       el('td', {}, delta(p.forecast.mid), el('span', {class:'sub'}, `${signed(p.forecast.low)} / ${signed(p.forecast.high)}`)))); }
-  return el('div', {class:'card'}, el('table', {}, el('thead', {}, el('tr', {}, ...[t.company, `${t.price} (${t.unit[list[0].market]})`, t.today, t.week].map(h => el('th', {scope:'col'}, h)))), body));
+  return el('div', {class:'card ov'}, el('table', {}, el('thead', {}, el('tr', {}, ...[t.company, `${t.price} (${t.unit[list[0].market]})`, t.today, t.week].map(h => el('th', {scope:'col'}, h)))), body));
 }
 
 function rankList(title, note, rows, value) {
@@ -245,15 +259,34 @@ function rankingsView(m, r) {
     [t.epsTop, t.twEps(r.eps_period), r.eps, v => money(v, 'TW')],
     [t.peLow, t.twPe, r.pe, pe],
   ];
-  return el('section', {}, el('h2', {}, `${t.rank}${lang === 'zh' ? '：' : ': '}${t[m]}`), el('p', {class:'small soft', style:'margin:-6px 0 12px'}, t.rankFrom(r.count, m)),
-    el('div', {class:'grid'}, ...lists.map(l => rankList(...l))));
+  return el('div', {class:'rgrid'}, ...lists.map(l => rankList(...l)));
+}
+
+let rankMarket = 'US';
+try { rankMarket = localStorage.getItem('rankMarket') || 'US' } catch {}
+function rankSection(all) {
+  const markets = ['US','TW'].filter(m => all[m] && all[m].count);
+  if (!markets.length) return null;
+  if (!markets.includes(rankMarket)) rankMarket = markets[0];
+  const body = el('div'), note = el('p', {class:'small soft'});
+  const seg = el('div', {class:'seg', role:'group', 'aria-label':t.rank});
+  const show = m => {
+    rankMarket = m; try { localStorage.setItem('rankMarket', m) } catch {}
+    for (const b of seg.children) b.setAttribute('aria-pressed', b.dataset.m === m);
+    note.textContent = t.rankFrom(all[m].count, m);
+    body.replaceChildren(rankingsView(m, all[m]));
+  };
+  for (const m of markets) { const b = el('button', {type:'button', 'data-m':m}, t[m]); b.onclick = () => show(m); seg.append(b); }
+  const sec = el('section', {id:'top10'}, el('div', {class:'shead'}, el('div', {}, el('h2', {}, t.rank), note), seg), body);
+  show(rankMarket);
+  return sec;
 }
 
 function render() {
   t = TEXT[lang];
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
   document.title = $('title').textContent = t.title; $('lang').textContent = t.other;
-  $('notices').replaceChildren(); $('content').replaceChildren(); $('lede').textContent = '';
+  $('notices').replaceChildren(); $('content').replaceChildren(); $('lede').replaceChildren(); $('nav').replaceChildren();
   $('foot').replaceChildren(...t.foot.map(x => el('p', {}, x)));
   const notice = x => $('notices').append(el('p', {class:'notice'}, x));
   if (!data) return notice(t.noData);
@@ -264,11 +297,18 @@ function render() {
   const stale = ok.filter(c => ok.some(o => o.market === c.market && o.prices.as_of > c.prices.as_of));
   if (stale.length) notice(t.stale(stale.map(c => `${name(c)} (${c.prices.as_of})`).join(', ')));
   const moved = ok.filter(c => known(c.prices.day)).sort((a,b) => b.prices.day - a.prices.day), say = c => `${name(c)} (${signed(c.prices.day)})`;
-  if (moved.length > 1) $('lede').textContent = t.lede(moved.filter(c => c.prices.day > 0).length, moved.length, say(moved[0]), say(moved.at(-1)));
+  if (moved.length > 1) {
+    const stat = (label, big, small) => el('div', {class:'stat'}, el('span', {}, label), el('b', {}, big, small ? el('em', {}, small) : null));
+    const pick = (label, c) => el('div', {class:'stat'}, el('span', {}, label), el('b', {}, name(c), ' ', el('em', {}, delta(c.prices.day))));
+    $('lede').append(el('div', {class:'stats'}, stat(t.rose, String(moved.filter(c => c.prices.day > 0).length), t.of(moved.length)), pick(t.best, moved[0]), pick(t.worst, moved.at(-1))));
+  }
   const groups = ['US','TW'].map(m => [m, data.companies.filter(c => c.market === m)]).filter(g => g[1].length);
-  $('content').append(el('div', {class:'grid'}, ...groups.map(([m,l]) => el('section', {}, el('h2', {style:'margin-top:8px'}, t[m]), overview(l)))));
-  if (data.rankings) for (const m of ['US','TW']) if (data.rankings[m] && data.rankings[m].count) $('content').append(rankingsView(m, data.rankings[m]));
-  for (const [m,l] of groups) $('content').append(el('h2', {}, t[m]), el('div', {class:'grid'}, ...l.map(card)));
+  $('content').append(el('section', {id:'overview', class:'grid', style:'margin-top:8px'}, ...groups.map(([m,l]) => el('div', {}, el('h2', {style:'margin-top:16px'}, t[m]), overview(l)))));
+  const ranks = data.rankings ? rankSection(data.rankings) : null;
+  if (ranks) $('content').append(ranks);
+  for (const [m,l] of groups) $('content').append(el('h2', {id:'co-'+m}, t[m]), el('div', {class:'grid'}, ...l.map(card)));
+  const links = [['overview', t.nav[0]], ranks && ['top10', t.nav[1]], ...groups.map(([m]) => ['co-'+m, t.nav[m === 'US' ? 2 : 3]])].filter(Boolean);
+  $('nav').append(...links.map(([id, label]) => el('a', {href:'#'+id}, label)));
 }
 $('lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('lang', lang) } catch {} render(); };
 const inline = document.getElementById('sample');
