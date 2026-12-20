@@ -1,0 +1,339 @@
+{
+  "note": "Companies the daily rankings are drawn from. Taiwan needs no list: every TWSE-listed company in the electronics industries is included automatically. US list: only companies that report results in US dollars, so EPS and P/E match the US$ share price (TSMC and ASML ADRs are left out; TSMC is in the Taiwan list).",
+  "tw_industries": [
+    "半導體業",
+    "電腦及週邊設備業",
+    "光電業",
+    "通信網路業",
+    "電子零組件業",
+    "電子通路業",
+    "資訊服務業",
+    "其他電子業"
+  ],
+  "us": [
+    {
+      "symbol": "AAPL",
+      "en": "Apple"
+    },
+    {
+      "symbol": "MSFT",
+      "en": "Microsoft"
+    },
+    {
+      "symbol": "NVDA",
+      "en": "Nvidia"
+    },
+    {
+      "symbol": "GOOGL",
+      "en": "Alphabet"
+    },
+    {
+      "symbol": "AMZN",
+      "en": "Amazon"
+    },
+    {
+      "symbol": "META",
+      "en": "Meta"
+    },
+    {
+      "symbol": "AVGO",
+      "en": "Broadcom"
+    },
+    {
+      "symbol": "TSLA",
+      "en": "Tesla"
+    },
+    {
+      "symbol": "ORCL",
+      "en": "Oracle"
+    },
+    {
+      "symbol": "ADBE",
+      "en": "Adobe"
+    },
+    {
+      "symbol": "CRM",
+      "en": "Salesforce"
+    },
+    {
+      "symbol": "AMD",
+      "en": "AMD"
+    },
+    {
+      "symbol": "INTC",
+      "en": "Intel"
+    },
+    {
+      "symbol": "QCOM",
+      "en": "Qualcomm"
+    },
+    {
+      "symbol": "TXN",
+      "en": "Texas Instruments"
+    },
+    {
+      "symbol": "MU",
+      "en": "Micron"
+    },
+    {
+      "symbol": "AMAT",
+      "en": "Applied Materials"
+    },
+    {
+      "symbol": "LRCX",
+      "en": "Lam Research"
+    },
+    {
+      "symbol": "KLAC",
+      "en": "KLA"
+    },
+    {
+      "symbol": "ADI",
+      "en": "Analog Devices"
+    },
+    {
+      "symbol": "MRVL",
+      "en": "Marvell"
+    },
+    {
+      "symbol": "NXPI",
+      "en": "NXP"
+    },
+    {
+      "symbol": "MCHP",
+      "en": "Microchip"
+    },
+    {
+      "symbol": "ON",
+      "en": "onsemi"
+    },
+    {
+      "symbol": "MPWR",
+      "en": "Monolithic Power"
+    },
+    {
+      "symbol": "SNPS",
+      "en": "Synopsys"
+    },
+    {
+      "symbol": "CDNS",
+      "en": "Cadence"
+    },
+    {
+      "symbol": "CSCO",
+      "en": "Cisco"
+    },
+    {
+      "symbol": "IBM",
+      "en": "IBM"
+    },
+    {
+      "symbol": "ACN",
+      "en": "Accenture"
+    },
+    {
+      "symbol": "NOW",
+      "en": "ServiceNow"
+    },
+    {
+      "symbol": "INTU",
+      "en": "Intuit"
+    },
+    {
+      "symbol": "PANW",
+      "en": "Palo Alto Networks"
+    },
+    {
+      "symbol": "CRWD",
+      "en": "CrowdStrike"
+    },
+    {
+      "symbol": "FTNT",
+      "en": "Fortinet"
+    },
+    {
+      "symbol": "ANET",
+      "en": "Arista"
+    },
+    {
+      "symbol": "DELL",
+      "en": "Dell"
+    },
+    {
+      "symbol": "HPQ",
+      "en": "HP"
+    },
+    {
+      "symbol": "HPE",
+      "en": "HPE"
+    },
+    {
+      "symbol": "SMCI",
+      "en": "Supermicro"
+    },
+    {
+      "symbol": "WDC",
+      "en": "Western Digital"
+    },
+    {
+      "symbol": "STX",
+      "en": "Seagate"
+    },
+    {
+      "symbol": "NTAP",
+      "en": "NetApp"
+    },
+    {
+      "symbol": "PLTR",
+      "en": "Palantir"
+    },
+    {
+      "symbol": "SNOW",
+      "en": "Snowflake"
+    },
+    {
+      "symbol": "DDOG",
+      "en": "Datadog"
+    },
+    {
+      "symbol": "NET",
+      "en": "Cloudflare"
+    },
+    {
+      "symbol": "ZS",
+      "en": "Zscaler"
+    },
+    {
+      "symbol": "UBER",
+      "en": "Uber"
+    },
+    {
+      "symbol": "ABNB",
+      "en": "Airbnb"
+    },
+    {
+      "symbol": "SHOP",
+      "en": "Shopify"
+    },
+    {
+      "symbol": "NFLX",
+      "en": "Netflix"
+    },
+    {
+      "symbol": "PYPL",
+      "en": "PayPal"
+    },
+    {
+      "symbol": "ARM",
+      "en": "Arm"
+    },
+    {
+      "symbol": "TER",
+      "en": "Teradyne"
+    },
+    {
+      "symbol": "ENTG",
+      "en": "Entegris"
+    },
+    {
+      "symbol": "SWKS",
+      "en": "Skyworks"
+    },
+    {
+      "symbol": "QRVO",
+      "en": "Qorvo"
+    },
+    {
+      "symbol": "GLW",
+      "en": "Corning"
+    },
+    {
+      "symbol": "APH",
+      "en": "Amphenol"
+    },
+    {
+      "symbol": "TEL",
+      "en": "TE Connectivity"
+    },
+    {
+      "symbol": "KEYS",
+      "en": "Keysight"
+    },
+    {
+      "symbol": "ZBRA",
+      "en": "Zebra"
+    },
+    {
+      "symbol": "AKAM",
+      "en": "Akamai"
+    },
+    {
+      "symbol": "GDDY",
+      "en": "GoDaddy"
+    },
+    {
+      "symbol": "WDAY",
+      "en": "Workday"
+    },
+    {
+      "symbol": "TEAM",
+      "en": "Atlassian"
+    },
+    {
+      "symbol": "ADSK",
+      "en": "Autodesk"
+    },
+    {
+      "symbol": "CTSH",
+      "en": "Cognizant"
+    },
+    {
+      "symbol": "IT",
+      "en": "Gartner"
+    },
+    {
+      "symbol": "EPAM",
+      "en": "EPAM"
+    },
+    {
+      "symbol": "FICO",
+      "en": "FICO"
+    },
+    {
+      "symbol": "TYL",
+      "en": "Tyler Technologies"
+    },
+    {
+      "symbol": "PTC",
+      "en": "PTC"
+    },
+    {
+      "symbol": "VRSN",
+      "en": "VeriSign"
+    },
+    {
+      "symbol": "MSI",
+      "en": "Motorola Solutions"
+    },
+    {
+      "symbol": "COHR",
+      "en": "Coherent"
+    },
+    {
+      "symbol": "LITE",
+      "en": "Lumentum"
+    },
+    {
+      "symbol": "CIEN",
+      "en": "Ciena"
+    },
+    {
+      "symbol": "FFIV",
+      "en": "F5"
+    },
+    {
+      "symbol": "GFS",
+      "en": "GlobalFoundries"
+    }
+  ]
+}

@@ -284,6 +284,133 @@ def mark_new(block, old, today):
     return block
 
 
+# ---------- daily rankings (a wider list of companies) ----------
+
+TWSE_PE = "https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL"
+TOP = 10
+TW_SALES_FLOOR = 1e9   # NT$1 billion a month to enter the Taiwan sales-growth lists
+
+
+def fetch_tw_pe():
+    """Official P/E for every TWSE-listed company, by stock code."""
+    def go():
+        res = requests.get(TWSE_PE, timeout=60, headers={"User-Agent": "Mozilla/5.0"})
+        res.raise_for_status()
+        return {row["Code"]: number(row.get("PEratio")) for row in res.json()}
+    return retry(go, tries=3)
+
+
+def fetch_us_closes(symbols):
+    """Latest close for many US symbols in one request."""
+    df = yf.download(symbols, period="7d", auto_adjust=False, progress=False, threads=True)["Close"]
+    out = {}
+    for s in symbols:
+        if s in df:
+            col = df[s].dropna()
+            if len(col):
+                out[s] = float(col.iloc[-1])
+    return out
+
+
+def us_fundamentals(df):
+    """Latest-quarter figures for ranking, from a quarterly income statement."""
+    q = quarter_block(df)
+    eps4 = [r["eps"] for r in q["history"][:4]]
+    return {
+        "end": q["end"],
+        "sales_yoy": q["sales_yoy"],
+        "margin": q["margin"],
+        "margin_qoq": q["margin_qoq"],
+        "eps": q["eps"],
+        "eps_ttm": sum(eps4) if len(eps4) == 4 and None not in eps4 else None,
+    }
+
+
+def us_universe(universe, old):
+    """Fundamentals and price for every US company in the universe.
+    A company that fails today keeps yesterday's figures."""
+    symbols = [c["symbol"] for c in universe]
+    try:
+        closes = fetch_us_closes(symbols)
+    except Exception as e:
+        print(f"US prices for rankings unavailable: {e}")
+        closes = {}
+    out = {}
+    for c in universe:
+        s = c["symbol"]
+        item = {"symbol": s, "name": c["en"]}
+        try:
+            item.update(us_fundamentals(yf.Ticker(s).quarterly_income_stmt))
+        except Exception as e:
+            print(f"  {s}: results unavailable ({e})")
+            item.update({k: v for k, v in old.get(s, {}).items() if k not in ("price", "pe")})
+        price = closes.get(s) or old.get(s, {}).get("price")
+        item["price"] = price
+        ttm = item.get("eps_ttm")
+        item["pe"] = price / ttm if price and ttm and ttm > 0 else None
+        out[s] = item
+        time.sleep(0.3)
+    return out
+
+
+def tw_universe(revenue, ytd, pe, industries):
+    """Every TWSE electronics company: latest monthly sales, year-to-date EPS, P/E."""
+    out = {}
+    for code, row in revenue.items():
+        if row.get("產業別") not in industries:
+            continue
+        try:
+            month = month_block(row)
+        except Exception:
+            continue
+        e = ytd.get(code, {})
+        sales = month["sales"]
+        out[code] = {
+            "symbol": code, "name": row.get("公司名稱", code), "industry": row["產業別"],
+            "month": month["end"], "sales": sales,
+            # tiny companies swing by hundreds of percent; rank growth only above the floor
+            "sales_yoy": month["yoy"] if sales and sales >= TW_SALES_FLOOR else None,
+            "eps_ytd": e.get("eps"), "eps_period": e.get("period"),
+            "pe": pe.get(code),
+        }
+    return out
+
+
+def top(items, key, reverse=True, keep=lambda v: True):
+    """The TOP items by `key`, skipping missing values."""
+    have = [i for i in items if i.get(key) is not None and keep(i[key])]
+    have.sort(key=lambda i: i[key], reverse=reverse)
+    return [{"symbol": i["symbol"], "name": i["name"], "value": i[key]} for i in have[:TOP]]
+
+
+def rankings(us, tw):
+    u, t = list(us.values()), list(tw.values())
+    month = max((i["month"] for i in t), default=None)
+    period = max((i["eps_period"] for i in t if i.get("eps_period")), default=None)
+    t_month = [i for i in t if i["month"] == month]          # compare like with like
+    t_eps = [i for i in t if i.get("eps_period") == period]
+    return {
+        "US": {
+            "count": len(u),
+            "sales_up": top(u, "sales_yoy"),
+            "sales_down": top(u, "sales_yoy", reverse=False, keep=lambda v: v < 0),
+            "margin_drop": top(u, "margin_qoq", reverse=False, keep=lambda v: v < 0),
+            "eps": top(u, "eps"),
+            "pe": top(u, "pe", reverse=False, keep=lambda v: v > 0),
+        },
+        "TW": {
+            "count": len(t),
+            "month": month,
+            "eps_period": period,
+            "sales_floor": TW_SALES_FLOOR,
+            "sales_up": top(t_month, "sales_yoy"),
+            "sales_down": top(t_month, "sales_yoy", reverse=False, keep=lambda v: v < 0),
+            "eps": top(t_eps, "eps_ytd"),
+            "pe": top(t, "pe", reverse=False, keep=lambda v: v > 0),
+        },
+    }
+
+
 # ---------- main ----------
 
 def build(watchlist, previous, today):
@@ -336,18 +463,38 @@ def build(watchlist, previous, today):
 
         companies.append(item)
         time.sleep(1)  # be polite to the free data source
-    return companies, fresh
+    return companies, fresh, tw, tw_ytd
 
 
 def main():
     watchlist = json.loads((ROOT / "watchlist.json").read_text(encoding="utf-8"))
-    previous = {}
+    universe = json.loads((ROOT / "universe.json").read_text(encoding="utf-8"))
+    previous, saved = {}, {}
     if OUT.exists():
-        previous = {c["symbol"]: c for c in json.loads(OUT.read_text(encoding="utf-8"))["companies"]}
-    companies, fresh = build(watchlist, previous, date.today().isoformat())
+        saved = json.loads(OUT.read_text(encoding="utf-8"))
+        previous = {c["symbol"]: c for c in saved["companies"]}
+    companies, fresh, tw, tw_ytd = build(watchlist, previous, date.today().isoformat())
     if not fresh:
         sys.exit("No prices could be fetched. Leaving the last good data in place.")
     data = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "companies": companies}
+
+    # Rankings are extra: if they fail, the report still publishes with yesterday's
+    try:
+        print(f"Rankings: {len(universe['us'])} US companies")
+        us = us_universe(universe["us"], saved.get("universe_us", {}))
+        try:
+            pe = fetch_tw_pe()
+        except Exception as e:
+            print(f"Taiwan P/E unavailable: {e}")
+            pe = {}
+        data["universe_us"] = us
+        data["rankings"] = rankings(us, tw_universe(tw, tw_ytd, pe, set(universe["tw_industries"])))
+        data["rankings"]["as_of"] = date.today().isoformat()
+    except Exception as e:
+        print(f"Rankings failed, keeping the last ones: {e}")
+        for key in ("universe_us", "rankings"):
+            if key in saved:
+                data[key] = saved[key]
     OUT.write_text(json.dumps(data, ensure_ascii=False, allow_nan=False), encoding="utf-8")
     print(f"Wrote {OUT}: {fresh} of {len(watchlist)} companies have fresh prices")
 

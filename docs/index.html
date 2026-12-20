@@ -44,6 +44,7 @@ svg text{fill:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
 .week strong{font-size:20px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 .facts b{display:block;font-size:20px;font-weight:600;line-height:1.35}
+.rank h3{font-size:16px}.rank td{text-align:left;padding:5px 6px;font-size:15px}.rank td:first-child{color:var(--soft);width:1.5em}.rank td:last-child{text-align:right;white-space:nowrap}.rank .sub{display:inline;margin-left:6px}.rank td:nth-child(2){white-space:normal}.rank .empty{color:var(--soft);font-size:14px;margin-top:8px}
 .quarters{margin-top:14px}.quarters h4{margin:0 0 2px;font-size:14px;font-weight:500;color:var(--soft)}.quarters td{padding:6px 8px;font-size:15px}.quarters .scroll{overflow-x:auto}
 .new{background:var(--blue);color:#fff;border-radius:4px;font-size:12px;padding:1px 6px;margin-left:6px}
 details{margin-top:12px;font-size:14px}summary{cursor:pointer;color:var(--soft);padding:6px 0}
@@ -74,8 +75,12 @@ const TEXT = {
     stale:n=>`These prices are older than the rest because the last update failed: ${n}`,
     old:'This page has not updated for several days. Check the data dates before relying on it.',
     lede:(up,n,best,worst)=>`${up} of ${n} stocks rose on their last trading day. Strongest: ${best}. Weakest: ${worst}.`,
+    rank:'Daily top 10', rankFrom:(n,m)=>`From ${n} ${m === 'US' ? 'large US-listed tech companies' : 'TWSE-listed electronics companies'}.`, none:'None today.',
+    salesUp:'Sales growth', salesDown:'Biggest sales drops', marginDrop:'Biggest margin drops', epsTop:'EPS, high to low', peLow:'P/E, low to high',
+    usSales:'Latest quarter vs the same quarter last year', usMargin:'Gross margin, this quarter vs last quarter', usEps:'Latest quarter', usPe:'Price ÷ last four quarters of EPS. Companies with losses left out.',
+    twSales:(m,f)=>`Sales in ${m} vs a year earlier. Companies with NT$${f/1e9} billion+ in monthly sales.`, twEps:p=>`Year to date, through ${p}`, twPe:'Official TWSE figure. Companies with losses left out.',
     foot:['The next-week figure is a simple statistical estimate: a small part of the 60-day trend, with a range based on recent price swings. It covers five trading days, and the price should land inside the range about 8 times in 10. It does not know about news or earnings dates.',
-      'For information only, not investment advice. Prices and quarterly results: Yahoo Finance. Taiwan monthly sales and EPS: Taiwan Stock Exchange; ≈ marks a Taiwan EPS calculated from net income and the official share count, which can differ slightly from the reported figure. Green means up, red means down.']
+      'For information only, not investment advice. Prices and quarterly results: Yahoo Finance. Taiwan monthly sales and EPS: Taiwan Stock Exchange; ≈ marks a Taiwan EPS calculated from net income and the official share count, which can differ slightly from the reported figure. Green means up, red means down. In the rankings, EPS depends on how many shares a company has, so compare companies with P/E rather than EPS alone.']
   },
   zh: {
     title:'科技股每日報告', other:'English', updated:'更新時間', US:'美國公司', TW:'台灣公司', unit:{US:'美元', TW:'新台幣'},
@@ -89,8 +94,12 @@ const TEXT = {
     stale:n=>`上次更新失敗，以下公司的股價較舊：${n}`,
     old:'本頁已數日未更新，參考前請先確認資料日期。',
     lede:(up,n,best,worst)=>`${n} 檔股票中，有 ${up} 檔在最近交易日上漲。表現最強：${best}。表現最弱：${worst}。`,
+    rank:'每日前十名', rankFrom:(n,m)=>`取自 ${n} 家${m === 'US' ? '美國上市大型科技公司' : '台灣證交所上市電子類公司'}。`, none:'今日無。',
+    salesUp:'營收成長', salesDown:'營收衰退最多', marginDrop:'毛利率下滑最多', epsTop:'每股盈餘（高到低）', peLow:'本益比（低到高）',
+    usSales:'最新一季與去年同季相比', usMargin:'本季毛利率與上一季相比', usEps:'最新一季', usPe:'股價 ÷ 近四季每股盈餘，不含虧損公司。',
+    twSales:(m,f)=>`${m} 月營收與去年同月相比，僅列月營收 ${f/1e8} 億元以上的公司。`, twEps:p=>`今年累計至 ${p}`, twPe:'臺灣證券交易所公告數字，不含虧損公司。',
     foot:['未來一週的數字是簡單的統計估計：取 60 日趨勢的一小部分，並依近期股價波動計算範圍。預測涵蓋五個交易日，股價約有八成機會落在範圍內。此估計不考慮新聞或財報日期。',
-      '僅供參考，並非投資建議。股價與季度財報：Yahoo Finance。台灣月營收與每股盈餘：臺灣證券交易所；標示 ≈ 的台灣每股盈餘是以淨利與官方股數推算，可能與公告數字略有差異。紅色代表上漲，綠色代表下跌。']
+      '僅供參考，並非投資建議。股價與季度財報：Yahoo Finance。台灣月營收與每股盈餘：臺灣證券交易所；標示 ≈ 的台灣每股盈餘是以淨利與官方股數推算，可能與公告數字略有差異。紅色代表上漲，綠色代表下跌。排行中的每股盈餘會受公司股數影響，比較不同公司時請以本益比為準。']
   }
 };
 let lang = navigator.language.startsWith('zh') ? 'zh' : 'en';
@@ -214,6 +223,32 @@ function overview(list) {
   return el('div', {class:'card'}, el('table', {}, el('thead', {}, el('tr', {}, ...[t.company, `${t.price} (${t.unit[list[0].market]})`, t.today, t.week].map(h => el('th', {scope:'col'}, h)))), body));
 }
 
+function rankList(title, note, rows, value) {
+  return el('div', {class:'card rank'}, el('h3', {}, title), el('p', {class:'small soft'}, note),
+    rows && rows.length
+      ? el('table', {}, el('tbody', {}, ...rows.map((r, i) => el('tr', {}, el('td', {}, i + 1),
+          el('td', {}, r.name, el('span', {class:'sub'}, r.symbol)), el('td', {}, value(r.value))))))
+      : el('p', {class:'empty'}, t.none));
+}
+
+function rankingsView(m, r) {
+  const pe = v => v.toFixed(1) + '×';
+  const lists = m === 'US' ? [
+    [t.salesUp, t.usSales, r.sales_up, v => delta(v)],
+    [t.salesDown, t.usSales, r.sales_down, v => delta(v)],
+    [t.marginDrop, t.usMargin, r.margin_drop, v => delta(v, t.points)],
+    [t.epsTop, t.usEps, r.eps, v => money(v, 'US')],
+    [t.peLow, t.usPe, r.pe, pe],
+  ] : [
+    [t.salesUp, t.twSales(r.month, r.sales_floor), r.sales_up, v => delta(v)],
+    [t.salesDown, t.twSales(r.month, r.sales_floor), r.sales_down, v => delta(v)],
+    [t.epsTop, t.twEps(r.eps_period), r.eps, v => money(v, 'TW')],
+    [t.peLow, t.twPe, r.pe, pe],
+  ];
+  return el('section', {}, el('h2', {}, `${t.rank}${lang === 'zh' ? '：' : ': '}${t[m]}`), el('p', {class:'small soft', style:'margin:-6px 0 12px'}, t.rankFrom(r.count, m)),
+    el('div', {class:'grid'}, ...lists.map(l => rankList(...l))));
+}
+
 function render() {
   t = TEXT[lang];
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
@@ -232,6 +267,7 @@ function render() {
   if (moved.length > 1) $('lede').textContent = t.lede(moved.filter(c => c.prices.day > 0).length, moved.length, say(moved[0]), say(moved.at(-1)));
   const groups = ['US','TW'].map(m => [m, data.companies.filter(c => c.market === m)]).filter(g => g[1].length);
   $('content').append(el('div', {class:'grid'}, ...groups.map(([m,l]) => el('section', {}, el('h2', {style:'margin-top:8px'}, t[m]), overview(l)))));
+  if (data.rankings) for (const m of ['US','TW']) if (data.rankings[m] && data.rankings[m].count) $('content').append(rankingsView(m, data.rankings[m]));
   for (const [m,l] of groups) $('content').append(el('h2', {}, t[m]), el('div', {class:'grid'}, ...l.map(card)));
 }
 $('lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('lang', lang) } catch {} render(); };

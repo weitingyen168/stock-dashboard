@@ -28,6 +28,14 @@ python -m http.server -d docs
 
 Then open http://localhost:8000.
 
+## Daily top 10
+
+Below the overview, the page ranks a wider list of companies each day: sales growth and drops, biggest gross-margin drops (US), EPS from high to low, and P/E from low to high.
+
+- **US:** the ~80 large tech companies in `universe.json`, one Yahoo request each. P/E is the price divided by the last four quarters of EPS.
+- **Taiwan:** every TWSE-listed company in the electronics industries (about 460), from the exchange's open data: monthly sales, year-to-date EPS and the official P/E. Sales growth only counts companies with NT$1 billion+ in monthly sales, because tiny companies swing by hundreds of percent.
+- If the rankings fail on a given day, the page keeps the previous day's.
+
 ## Change the companies
 
 Edit `watchlist.json`. Taiwan Stock Exchange companies use `.TW` (`2330.TW`). Companies on the Taipei Exchange use `.TWO`; they work, but without monthly sales.
