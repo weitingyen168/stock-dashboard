@@ -35,6 +35,7 @@ Creating the public repo makes the code and page visible to anyone. Ask Wei befo
 ## Files
 
 - `watchlist.json`: the companies
+- `universe.json`: the wider US list for the daily top 10, plus the TWSE industries included (all TWSE electronics companies)
 - `update.py`: fetches data, computes the estimate, writes `docs/data.json`
 - `docs/index.html`: the whole page (English/Chinese, light/dark), no build step
 - `tests/test_update.py`: offline checks, run with `python tests/test_update.py`
@@ -56,6 +57,9 @@ Creating the public repo makes the code and page visible to anyone. Ask Wei befo
 - GitHub Pages and Actions for hosting, because they are free
 
 ## Watch out for
+
+- Rankings US list must report results in US$: Yahoo gives TSM/ASML ADR results in NT$/EUR against a US$ price (EPS 147, P/E 0.7 for TSM on 2026-12-19), so they're left out.
+- Daily top 10 requested by Wei's father (2026-12-19): sales up/down, margin drop, EPS high to low, P/E low to high, drawn from as many companies as possible. ChatGPT API dropped (not needed). Free sources kept.
 
 - `yfinance` is unofficial and for personal use. Yahoo may block GitHub's servers even if it works locally. If so, move the fetch to a home computer or use a paid source.
 - Keep Python 3.12 in the workflow: 3.13+ is expected to reject TWSE's certificate.
