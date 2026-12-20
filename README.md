@@ -1,6 +1,12 @@
 # Tech stock daily report
 
-A web page that refreshes every weekday with prices, a next-week estimate, sales, gross margin and EPS for US and Taiwan tech companies. No AI and no API keys.
+**Live page: https://weitingyen168.github.io/stock-dashboard/**
+
+A web page that refreshes every weekday with prices, a next-week estimate, sales, gross margin and EPS for US and Taiwan tech companies. No AI and no API keys. I built it for my family, who follow these companies.
+
+**How it runs:** a GitHub Actions job runs the tests, fetches the data, commits `docs/data.json` (the daily "Daily data" commits) and redeploys GitHub Pages, every weekday after both markets close. There's no server.
+
+**Keeping the estimate honest:** every card shows how the same method would have done on each of the past 50 weeks, using only prices known at the time. In the December 2026 run, the price landed inside the 80% range 31 to 42 times out of 50, depending on the stock. That's a little under the target, so the range is somewhat too narrow, and the direction call is about a coin flip. The page shows that track record beside "always guess up" so nobody reads too much into it.
 
 Each company also shows its last five quarters (about a year) of sales, gross margin and EPS. Taiwan EPS comes from the Taiwan Stock Exchange; Yahoo's Taiwan EPS is unreliable.
 
