@@ -112,10 +112,50 @@ def test_failure_keeps_old_data():
     try:
         w = [{"symbol": "2330.TW", "market": "TW", "en": "TSMC", "zh": "台積電"}]
         old = {"2330.TW": {"prices": {"as_of": "x"}, "quarter": {"end": "q"}, "month": {"end": "m"}}}
-        got, fresh = u.build(w, old, "2026-12-15")
+        got, fresh, *_ = u.build(w, old, "2026-12-15")
     finally:
         u.fetch_prices, u.fetch_income, u.fetch_tw_revenue, u.fetch_tw_ytd, u.time.sleep = saved
     assert fresh == 0 and got[0]["prices"] == {"as_of": "x"} and got[0]["month"] == {"end": "m"}
+
+
+def test_us_fundamentals():
+    f = u.us_fundamentals(fake_income())
+    assert round(f["sales_yoy"], 4) == 0.2 and round(f["margin_qoq"], 4) == -0.02
+    assert f["eps"] == 2.4 and round(f["eps_ttm"], 2) == 8.8   # last four quarters
+
+
+def tw_row(code, name, industry, sales_k, yoy, ym="11511"):
+    return {"資料年月": ym, "公司代號": code, "公司名稱": name, "產業別": industry,
+            "營業收入-當月營收": str(sales_k), "營業收入-上月比較增減(%)": "0",
+            "營業收入-去年同月增減(%)": str(yoy)}
+
+
+def test_rankings():
+    revenue = {r["公司代號"]: r for r in [
+        tw_row("2330", "台積電", "半導體業", 300_000_000, 20),
+        tw_row("2454", "聯發科", "半導體業", 50_000_000, -5),
+        tw_row("9999", "小公司", "半導體業", 50_000, 900),        # under the floor: not ranked on growth
+        tw_row("1101", "台泥", "水泥工業", 14_000_000, 6),        # not electronics: left out
+        tw_row("2317", "鴻海", "其他電子業", 700_000_000, 10, ym="11510"),  # older month: not compared
+    ]}
+    ytd = {"2330": {"period": "2026Q3", "eps": 45.0}, "2454": {"period": "2026Q3", "eps": 50.0},
+           "2317": {"period": "2026Q2", "eps": 99.0}}
+    tw = u.tw_universe(revenue, ytd, {"2330": 25.0, "2454": None}, {"半導體業", "其他電子業"})
+    assert set(tw) == {"2330", "2454", "9999", "2317"}
+    us = {"A": {"symbol": "A", "name": "A", "sales_yoy": .3, "margin_qoq": -.01, "eps": 1.0, "pe": 40.0},
+          "B": {"symbol": "B", "name": "B", "sales_yoy": -.1, "margin_qoq": .02, "eps": 3.0, "pe": -5.0},
+          "C": {"symbol": "C", "name": "C", "sales_yoy": None, "margin_qoq": None, "eps": 2.0, "pe": 12.0}}
+    r = u.rankings(us, tw)
+    assert [i["symbol"] for i in r["US"]["sales_up"]] == ["A", "B"]
+    assert [i["symbol"] for i in r["US"]["sales_down"]] == ["B"]
+    assert [i["symbol"] for i in r["US"]["margin_drop"]] == ["A"]
+    assert [i["symbol"] for i in r["US"]["eps"]] == ["B", "C", "A"]
+    assert [i["symbol"] for i in r["US"]["pe"]] == ["C", "A"]        # negative P/E left out
+    t = r["TW"]
+    assert t["month"] == "2026-11" and t["eps_period"] == "2026Q3" and t["count"] == 4
+    assert [i["symbol"] for i in t["sales_up"]] == ["2330", "2454"]  # small and older-month companies skipped
+    assert [i["symbol"] for i in t["eps"]] == ["2454", "2330"]        # Q2 figure not mixed with Q3
+    assert [i["symbol"] for i in t["pe"]] == ["2330"]
 
 
 if __name__ == "__main__":
